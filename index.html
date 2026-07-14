@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Főkönyv</title>
+<meta name="description" content="Személyes tartozásnyilvántartó">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c1918">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Főkönyv">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== PIN ZÁR ===================== -->
+<section id="lockScreen" class="lock-screen">
+  <div class="lock-plate">
+    <div class="lock-emblem">
+      <svg viewBox="0 0 48 48" width="30" height="30" fill="none">
+        <rect x="10" y="21" width="28" height="20" rx="3" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M16 21v-6a8 8 0 0 1 16 0v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="24" cy="30" r="2.6" fill="currentColor"/>
+        <path d="M24 32.6v3.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="lock-eyebrow">Zárolva</p>
+    <h1 class="lock-title">Add meg a PIN&#8209;kódot</h1>
+
+    <div class="pin-dots" id="pinDots" aria-live="polite">
+      <span class="dot" data-i="0"></span>
+      <span class="dot" data-i="1"></span>
+      <span class="dot" data-i="2"></span>
+      <span class="dot" data-i="3"></span>
+    </div>
+
+    <!-- rejtett input: csak a fizikai/rendszer billentyűzetnek, csak számot enged -->
+    <input id="pinHiddenInput" class="pin-hidden-input" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN kód">
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+      <span class="key key-spacer"></span>
+      <button class="key" data-key="0">0</button>
+      <button class="key key-del" data-key="del" aria-label="Törlés">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M9 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6 6-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 10l4 4m0-4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ALKALMAZÁS ===================== -->
+<div id="app" class="app hidden">
+
+  <!-- FŐ NÉZET: emberek listája -->
+  <section id="view-home" class="view">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Főkönyv</p>
+        <h1 class="page-title">Tartozások</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnSettings" aria-label="Beállítások">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19.5a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H4.5a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 6.1 8.6a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H10.5a1.65 1.65 0 0 0 1-1.51V2.5a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V8.5a1.65 1.65 0 0 0 1.51 1H19.5a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button class="icon-btn" id="btnLock" aria-label="Zárolás">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="ledger-summary" id="ledgerSummary">
+      <div class="ledger-summary-row">
+        <span class="ledger-summary-label">Összesen neked jár</span>
+        <span class="leader"></span>
+        <span class="ledger-summary-amount" id="totalOwed">0 Ft</span>
+      </div>
+      <p class="ledger-summary-sub" id="peopleCountLabel">0 fő tartozik jelenleg</p>
+    </div>
+
+    <div id="peopleList" class="people-list"></div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-mark">§</div>
+      <p class="empty-title">Még üres a főkönyv</p>
+      <p class="empty-text">Vegyél fel valakit, és kezdd el vezetni, ki mennyivel tartozik.</p>
+    </div>
+  </section>
+
+  <!-- SZEMÉLY RÉSZLETEK -->
+  <section id="view-person" class="view">
+    <header class="topbar">
+      <button class="icon-btn" id="btnBackFromPerson" aria-label="Vissza">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M15 5 8 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="topbar-center">
+        <p class="eyebrow" id="personEyebrow">Tartozás</p>
+        <h1 class="page-title" id="personName">—</h1>
+      </div>
+      <button class="icon-btn" id="btnDeletePerson" aria-label="Személy törlése">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 .8 12.2A2 2 0 0 0 7.8 21h8.4a2 2 0 0 0 2-1.8L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <div class="person-balance-card">
+      <p class="ledger-summary-label">Aktuális egyenleg</p>
+      <p class="person-balance" id="personBalance">0 Ft</p>
+      <div class="person-actions">
+        <button class="btn btn-gold" id="btnAddDebt">+ Tartozás</button>
+        <button class="btn btn-ghost" id="btnAddPayment">Részlet / fizetés</button>
+      </div>
+    </div>
+
+    <div class="fixed-quick" id="fixedQuick"></div>
+
+    <p class="section-label">Bejegyzések</p>
+    <div id="txList" class="tx-list"></div>
+    <div id="txEmpty" class="empty-state hidden">
+      <p class="empty-title">Nincs még bejegyzés</p>
+      <p class="empty-text">Adj hozzá egy tartozást vagy egy visszafizetést.</p>
+    </div>
+  </section>
+
+  <!-- BEÁLLÍTÁSOK / FIX TÉTELEK -->
+  <section id="view-settings" class="view">
+    <header class="topbar">
+      <button class="icon-btn" id="btnBackFromSettings" aria-label="Vissza">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M15 5 8 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="topbar-center">
+        <p class="eyebrow">Beállítások</p>
+        <h1 class="page-title">Fix tételek</h1>
+      </div>
+      <span class="icon-btn-spacer"></span>
+    </header>
+
+    <p class="hint-text">Fix tételek azok az ismétlődő összegek (pl. „TV”, „Albérlet fele”), amelyeket egy koppintással hozzáadhatsz bárkihez.</p>
+
+    <div id="fixedList" class="fixed-list"></div>
+
+    <button class="btn btn-gold btn-block" id="btnAddFixed">+ Új fix tétel</button>
+
+    <p class="section-label" style="margin-top:28px">Adatok</p>
+    <button class="btn btn-ghost btn-block" id="btnExport">Biztonsági mentés exportálása</button>
+    <button class="btn btn-ghost btn-block" id="btnImport">Mentés visszaállítása</button>
+    <input type="file" id="importFile" accept="application/json" class="hidden">
+    <button class="btn btn-danger btn-block" id="btnWipe">Minden adat törlése</button>
+  </section>
+
+</div>
+
+<!-- ===================== MODÁLOK ===================== -->
+<div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+<div id="modalPerson" class="modal hidden">
+  <p class="modal-title">Új személy</p>
+  <label class="field-label" for="inputPersonName">Név</label>
+  <input id="inputPersonName" class="field-input" type="text" placeholder="Pl. Kovács Anna" maxlength="40">
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="cancelPerson">Mégse</button>
+    <button class="btn btn-gold" id="savePerson">Hozzáadás</button>
+  </div>
+</div>
+
+<div id="modalTx" class="modal hidden">
+  <p class="modal-title" id="txModalTitle">Tartozás hozzáadása</p>
+  <label class="field-label" for="inputTxAmount">Összeg (Ft)</label>
+  <input id="inputTxAmount" class="field-input field-input-mono" type="tel" inputmode="numeric" placeholder="0">
+  <label class="field-label" for="inputTxNote">Megjegyzés (nem kötelező)</label>
+  <input id="inputTxNote" class="field-input" type="text" placeholder="Pl. taxi, ebéd, kölcsön" maxlength="60">
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="cancelTx">Mégse</button>
+    <button class="btn btn-gold" id="saveTx">Mentés</button>
+  </div>
+</div>
+
+<div id="modalFixed" class="modal hidden">
+  <p class="modal-title" id="fixedModalTitle">Új fix tétel</p>
+  <label class="field-label" for="inputFixedName">Megnevezés</label>
+  <input id="inputFixedName" class="field-input" type="text" placeholder="Pl. TV" maxlength="30">
+  <label class="field-label" for="inputFixedAmount">Összeg (Ft)</label>
+  <input id="inputFixedAmount" class="field-input field-input-mono" type="tel" inputmode="numeric" placeholder="0">
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="cancelFixed">Mégse</button>
+    <button class="btn btn-gold" id="saveFixed">Mentés</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
